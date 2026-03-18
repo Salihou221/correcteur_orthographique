@@ -82,6 +82,10 @@ NOMBRE_MAX_PROPOSITIONS = 5  # paramétrable
 def obtenir_propositions(mot, dictionnaire, technique):
     """Retourne une liste triée de propositions pour un mot inconnu."""
     mot = mot.lower()
+    # Exclure le mot lui-même des propositions
+    dictionnaire = [m for m in dictionnaire if m != mot]
+    if not dictionnaire:
+        return []
     if technique == "levenshtein":
         resultats = [(levenshtein(mot, m), m) for m in dictionnaire]
         resultats.sort(key=lambda x: (x[0], x[1]))

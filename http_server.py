@@ -107,7 +107,7 @@ def api_correction():
         langue = detecter_langue_automatique(mots, technique)
 
     erreurs = []
-    position = 0
+    char_index = 0
     for token, est_mot in tokens:
         if est_mot:
             reponse = appeler_serveur_udp(langue, token, technique)
@@ -115,14 +115,15 @@ def api_correction():
             statut = reponse[1] if len(reponse) >= 2 else "ERREUR"
             if statut != "OK":
                 propositions = reponse[2:] if len(reponse) > 2 else []
-                # Nettoyer les propositions vides
                 propositions = [p for p in propositions if p.strip()]
                 erreurs.append({
-                    "position": position,
+                    "char_position": char_index,
                     "mot": token,
                     "propositions": propositions
                 })
-            position += 1
+            char_index += len(token)
+        else:
+            char_index += len(token)
 
     return jsonify({"langue": langue, "erreurs": erreurs})
 
